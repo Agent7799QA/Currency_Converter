@@ -16,8 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -25,8 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -85,6 +88,7 @@ fun CurrencyDashboardScreen(
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val lastError by viewModel.lastError.collectAsStateWithLifecycle()
 
+    val focusManager = LocalFocusManager.current
     var searchQuery by remember { mutableStateOf("") }
 
     // Filtered lists based on search
@@ -132,7 +136,8 @@ fun CurrencyDashboardScreen(
             selectedCurrency = selectedCurrency,
             convertedAmount = convertedAmount,
             rubFormat = rubFormat,
-            decimalFormat = decimalFormat
+            decimalFormat = decimalFormat,
+            focusManager = focusManager
         )
 
         // Flashing/Error notification Banner
@@ -192,6 +197,12 @@ fun CurrencyDashboardScreen(
             },
             shape = RoundedCornerShape(16.dp),
             singleLine = true,
+            keyboardOptions = KeyboardOptions.Default.copy(
+                imeAction = ImeAction.Search
+            ),
+            keyboardActions = KeyboardActions(
+                onSearch = { focusManager.clearFocus() }
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -305,7 +316,8 @@ fun ConverterPanel(
     selectedCurrency: CurrencyEntity?,
     convertedAmount: Double,
     rubFormat: DecimalFormat,
-    decimalFormat: DecimalFormat
+    decimalFormat: DecimalFormat,
+    focusManager: FocusManager
 ) {
     Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -355,6 +367,9 @@ fun ConverterPanel(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Done
                 ),
+                keyboardActions = KeyboardActions(
+                    onDone = { focusManager.clearFocus() }
+                ),
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -374,8 +389,9 @@ fun ConverterPanel(
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Divider(
+                HorizontalDivider(
                     modifier = Modifier.weight(1f),
+                    thickness = DividerDefaults.Thickness,
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                 )
                 Icon(
@@ -384,8 +400,9 @@ fun ConverterPanel(
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
-                Divider(
+                HorizontalDivider(
                     modifier = Modifier.weight(1f),
+                    thickness = DividerDefaults.Thickness,
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                 )
             }
@@ -394,7 +411,7 @@ fun ConverterPanel(
 
             // Converted rate visual display
             if (selectedCurrency != null) {
-                val inputStr = if (amountRub.isEmpty()) "0" else amountRub
+                val inputStr = amountRub.ifEmpty { "0" }
                 val animatedColor by animateColorAsState(
                     targetValue = MaterialTheme.colorScheme.primary,
                     animationSpec = spring(),
@@ -544,7 +561,7 @@ fun CurrencyItemRow(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = if (diff >= 0) Icons.Default.TrendingUp else Icons.Default.TrendingDown,
+                        imageVector = if (diff >= 0) Icons.Default.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown,
                         contentDescription = if (diff >= 0) "Exchange rate increased" else "Exchange rate decreased",
                         tint = priceColor,
                         modifier = Modifier.size(12.dp)

@@ -20,4 +20,3 @@ val DarkOutline = Color(0xFF334155)
 // Accent Colors
 val PriceUpGreen = Color(0xFF10B981)
 val PriceDownRed = Color(0xFFEF4444)
-val MetallicGold = Color(0xFFFFD700)

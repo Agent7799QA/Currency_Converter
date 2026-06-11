@@ -17,7 +17,7 @@ class CurrencyRepository(
         return try {
             val response = apiService.getDailyRates()
             val timestamp = parseCbrTimestamp(response.timestamp)
-            
+
             val entities = response.valute.values.map { valute ->
                 CurrencyEntity(
                     charCode = valute.charCode,
