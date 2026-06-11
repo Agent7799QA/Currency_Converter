@@ -1,0 +1,6 @@
+{
+  "name": "Currency Converter",
+  "description": "Android application to display central bank exchange rates and perform local calculations with offline support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
